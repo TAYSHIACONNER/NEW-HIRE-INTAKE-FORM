@@ -542,31 +542,72 @@
     if (block) block.remove();
   }
 
-  document.getElementById("enrollmentForm").addEventListener("submit", function(e) {
+  document.getElementById("enrollmentForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const FORMSPREE_ENDPOINT = "https://formsubmit.co/ajax/Tayshia.Conner@coloniallifesales.com";
-    const formData = new FormData(this);
+    const submitButton = this.querySelector(".submit-btn");
+    const originalButtonText = submitButton.textContent;
 
-    fetch(FORMSPREE_ENDPOINT, {
-      method: "POST",
-      body: formData,
-      headers: {
-        "Accept": "application/json"
-      }
-    })
-    .then(res => {
-      if (res.ok) {
-        document.getElementById("enrollmentForm").style.display = "none";
-        document.getElementById("successBanner").style.display = "block";
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        alert("There was an issue submitting the form. Please try again or contact your benefits counselor directly.");
-      }
-    })
-    .catch(() => {
-      alert("Network error. Please check your connection and try again.");
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+
+    const formData = new FormData(this);
+    const hires = [];
+
+    document.querySelectorAll(".hire-block").forEach(function(block) {
+      const id = block.id.replace("hire-", "");
+
+      hires.push({
+        first: formData.get("hire_" + id + "_first") || "",
+        last: formData.get("hire_" + id + "_last") || "",
+        dob: formData.get("hire_" + id + "_dob") || "",
+        hire_date: formData.get("hire_" + id + "_hire_date") || "",
+        eligibility: formData.get("hire_" + id + "_eligibility") || "",
+        status: formData.get("hire_" + id + "_status") || "",
+        email: formData.get("hire_" + id + "_email") || "",
+        phone: formData.get("hire_" + id + "_phone") || "",
+        title: formData.get("hire_" + id + "_title") || ""
+      });
     });
+
+    const payload = {
+      company_name: formData.get("company_name") || "",
+      submission_month: formData.get("submission_month") || "",
+      hr_name: formData.get("hr_name") || "",
+      hr_email: formData.get("hr_email") || "",
+      hr_phone: formData.get("hr_phone") || "",
+      benefit_counselor_name: formData.get("benefit_counselor_name") || "",
+      notes: formData.get("notes") || "",
+      hires: hires
+    };
+
+    const APPS_SCRIPT_URL =
+      "https://script.google.com/macros/s/AKfycbxdE9AoEfmXJWGnJpZkqOXqOGi9aTNnTNygInqIuzlPv0BGRop-x0yTyv-VyI1Q8r3G/exec";
+
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      document.getElementById("enrollmentForm").style.display = "none";
+      document.getElementById("successBanner").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+    } catch (error) {
+      console.error("Submission error:", error);
+
+      alert(
+        "There was an issue submitting the form. Please try again or contact your benefits counselor directly."
+      );
+
+      submitButton.disabled = false;
+      submitButton.textContent = originalButtonText;
+    }
   });
 
   addHire();
