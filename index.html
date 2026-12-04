@@ -455,7 +455,7 @@
   <div class="success-banner" id="successBanner">
     <h3>✓ Thank You</h3>
     <p>
-      Thank you. Your submission has been processed, and the benefit counselors will be reaching
+      Thank you. Your request was accepted for email delivery. The benefit counselors will be reaching
       out to your new hires. You can expect to receive a report at the end of the month if your
       new hires made elections. Please contact Tayshia.Conner@coloniallifesales.com with any
       questions or additional new hires that may have been left off.
@@ -581,36 +581,29 @@
       hires: hires
     };
 
-    const APPS_SCRIPT_URL =
-      "https://script.google.com/macros/s/AKfycbxdE9AoEfmXJWGnJpZkqOXqOGi9aTNnTNygInqIuzlPv0BGRop-x0yTyv-VyI1Q8r3G/exec";
-
-    try {
-      await fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: {
-          "Content-Type": "text/plain;charset=utf-8"
-        },
-        body: JSON.stringify(payload)
-      });
-
-      document.getElementById("enrollmentForm").style.display = "none";
-      document.getElementById("successBanner").style.display = "block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-
-    } catch (error) {
-      console.error("Submission error:", error);
-
-      alert(
-        "There was an issue submitting the form. Please try again or contact your benefits counselor directly."
-      );
-
+    function failed(error) {
+      console.error("Submission not confirmed.");
+      alert("Your submission could not be confirmed. Please contact your benefits counselor before retrying.");
       submitButton.disabled = false;
       submitButton.textContent = originalButtonText;
     }
+
+    // Navigate to the server's actual confirmation page using a standard POST.
+    const post = document.createElement("form");
+    post.method = "POST";
+    post.action = "https://script.google.com/macros/s/AKfycbxdE9AoEfmXJWGnJpZkqOXqOGi9aTNnTNygInqIuzlPv0BGRop-x0yTyv-VyI1Q8r3G/exec";
+    const field = document.createElement("input");
+    field.type = "hidden";
+    field.name = "payload";
+    field.value = JSON.stringify(payload);
+    post.appendChild(field);
+    document.body.appendChild(post);
+    post.submit();
+
   });
 
   addHire();
 </script>
 </body>
 </html>
+
